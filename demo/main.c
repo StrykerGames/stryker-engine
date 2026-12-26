@@ -6,7 +6,7 @@
 
 #define SDL_MAIN_HANDLED /* Keep our own main() instead of SDL's replacement. */
 #include <SDL.h>
-#include <SDL_opengl.h>
+#include <SDL_opengl.h> /* Brings in windows.h too. */
 
 #include "stk_basic_drawing.h"
 #include "stk_camera.h"
@@ -492,6 +492,23 @@ static void show_error(const StkError *error)
     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Stryker Engine", error->text, NULL);
 }
 
+#ifdef ASSETS_BESIDE_PROGRAM
+/* Lets a release find its assets folder, whichever folder it was started from. */
+static void go_to_program_folder(void)
+{
+    wchar_t path[1024];
+    DWORD length = GetModuleFileNameW(NULL, path, 1024);
+    if (length == 0 || length >= 1024) {
+        return; /* Too long to use. Loading the model then reports the problem. */
+    }
+    wchar_t *last_slash = wcsrchr(path, L'\\');
+    if (last_slash != NULL) {
+        last_slash[1] = L'\0'; /* Keeps the slash, so the top of a drive works too. */
+        SetCurrentDirectoryW(path);
+    }
+}
+#endif
+
 /* Give the path of an OBJ file to drive that model instead of the test car. It is drawn in the plain colours of its
    materials, without an image. */
 int main(int argument_count, char *arguments[])
@@ -570,6 +587,11 @@ int main(int argument_count, char *arguments[])
         .sky_color = { 0.35f, 0.35f, 0.35f },
     });
 
+#ifdef ASSETS_BESIDE_PROGRAM
+    if (argument_count <= 1) {
+        go_to_program_folder();
+    }
+#endif
     const char *model_path = argument_count > 1 ? arguments[1] : MODEL_PATH;
     bool has_image = argument_count <= 1;
     StkModel model = { 0 };

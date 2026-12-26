@@ -1,5 +1,7 @@
 # Made by the build.
 /build/
+/build-release/
+/stryker-engine/
 
 # Kept on this PC only.
 /CLAUDE.md

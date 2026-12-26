@@ -26,5 +26,10 @@ target_link_libraries(stryker_engine PRIVATE
     opengl32
 )
 
-# Models are read straight from the project folder, so changes show without rebuilding.
-target_compile_definitions(stryker_engine PRIVATE ASSET_FOLDER="${CMAKE_SOURCE_DIR}/assets")
+if(STRYKER_ENGINE_RELEASE)
+    # Models are in the assets folder beside the program, wherever that is.
+    target_compile_definitions(stryker_engine PRIVATE ASSET_FOLDER="assets" ASSETS_BESIDE_PROGRAM)
+else()
+    # Models are read straight from the project folder, so changes show without rebuilding.
+    target_compile_definitions(stryker_engine PRIVATE ASSET_FOLDER="${CMAKE_SOURCE_DIR}/assets")
+endif()

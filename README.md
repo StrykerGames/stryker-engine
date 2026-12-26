@@ -2,9 +2,17 @@
 
 A small 3D engine in plain C for arcade racing games. It is a set of separate parts: take the ones you want and write the rest yourself. There is no editor, no scene format and no main loop to fit into. Your program owns the window, the loop and the timing.
 
+**This is an early version (0.1.0).** Functions may still change between versions.
+
+## Download
+
+[Get the latest release](https://github.com/StrykerGames/stryker-engine/releases/latest), unzip the whole folder and open `stryker_engine.exe` to try the demo. There is nothing to install.
+
+The same download has the ready-built libraries and headers, for making your own game with clang from LLVM-MinGW. Its `README.txt` explains how.
+
 It runs on 64-bit Windows with a graphics card that supports OpenGL 3.3. It has only been built with clang from LLVM-MinGW.
 
-## Build it
+## Build it from source
 
 You need clang, CMake 3.20 or newer, and Ninja. SDL2 is included. To install the tools, run these and then open a new terminal:
 
@@ -114,6 +122,16 @@ A plugin is ordinary C code that uses `stk_graphics.h`. It needs no registration
 - To draw something solid, make a mesh and a shader and call `stk_graphics_draw`. [sun_light.c](engine/sun_light/sun_light.c) is an example.
 - For anything else, such as see-through effects, make your own OpenGL calls. Every id in the core is a normal OpenGL id. [smoke.c](engine/smoke/smoke.c) is an example.
 - `stk_graphics_draw` sets the OpenGL settings listed beside it in the header, so you can leave those changed. Put anything else back.
+
+## Make a release
+
+This makes a `stryker-engine` folder that works on other 64-bit Windows PCs. It holds the demo, the ready-built libraries and their headers.
+
+```powershell
+cmake -G Ninja -B build-release -DCMAKE_C_COMPILER=clang -DCMAKE_BUILD_TYPE=Release -DSTRYKER_ENGINE_RELEASE=ON
+cmake --build build-release
+cmake --install build-release --prefix stryker-engine
+```
 
 ## What it does not do yet
 
