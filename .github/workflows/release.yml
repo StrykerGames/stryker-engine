@@ -1,0 +1,69 @@
+# Publishes a release when the version in CMakeLists.txt is new. Does nothing if that version is already out.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [CMakeLists.txt, .github/workflows/release.yml]
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: See if this version is new
+        id: version
+        run: |
+          version=$(sed -n 's/^project(stryker_engine VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          test -n "$version"
+          state=$(gh release view "v$version" --json isDraft --jq .isDraft 2>/dev/null || echo none)
+          echo "Version $version, existing draft: $state"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "state=$state" >> "$GITHUB_OUTPUT"
+
+      # The same compiler the engine is developed with, checked against its published checksum.
+      - name: Get the compiler
+        if: steps.version.outputs.state != 'false'
+        run: |
+          name=llvm-mingw-20261215-ucrt-x86_64
+          cd "$(cygpath -u "$RUNNER_TEMP")"
+          curl -fsSL --retry 3 -o compiler.zip "https://github.com/mstorsjo/llvm-mingw/releases/download/20261215/$name.zip"
+          echo "3a8a99a53ba23f48e8f9c41214e3170a97aeb1b0b7d9dd2eb4e2c514669a2797 *compiler.zip" | sha256sum -c
+          unzip -q compiler.zip
+          cygpath -w "$PWD/$name/bin" >> "$GITHUB_PATH"
+
+      - name: Build and package
+        if: steps.version.outputs.state != 'false'
+        run: |
+          folder="stryker-engine-${{ steps.version.outputs.version }}-windows"
+          cmake -G Ninja -B build-release -DCMAKE_C_COMPILER=clang -DCMAKE_BUILD_TYPE=Release -DSTRYKER_ENGINE_RELEASE=ON
+          cmake --build build-release
+          cmake --install build-release --prefix "$folder" --strip
+          cmake -E tar cf "$folder.zip" --format=zip "$folder"
+
+      - name: Publish
+        if: steps.version.outputs.state != 'false'
+        run: |
+          version="${{ steps.version.outputs.version }}"
+          zip="stryker-engine-$version-windows.zip"
+          if [ "${{ steps.version.outputs.state }}" = "true" ]; then
+            gh release upload "v$version" "$zip" --clobber
+            gh release edit "v$version" --draft=false --latest
+          else
+            gh release create "v$version" "$zip" --target "$GITHUB_SHA" --latest \
+              --title "Stryker Engine $version" --notes-file release/notes.md
+          fi

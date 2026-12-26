@@ -133,6 +133,8 @@ cmake --build build-release
 cmake --install build-release --prefix stryker-engine
 ```
 
+GitHub does this by itself. When a new version number in `CMakeLists.txt` is pushed to `main`, it builds that version and publishes it with a zip. Change the number in `release/README.txt` too.
+
 ## What it does not do yet
 
 There are no shadows, text, menus, traffic or saved games, and no see-through materials on models. Collision is with boxes only.
