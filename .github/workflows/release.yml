@@ -43,7 +43,7 @@ jobs:
           cd "$(cygpath -u "$RUNNER_TEMP")"
           curl -fsSL --retry 3 -o compiler.zip "https://github.com/mstorsjo/llvm-mingw/releases/download/20261215/$name.zip"
           echo "3a8a99a53ba23f48e8f9c41214e3170a97aeb1b0b7d9dd2eb4e2c514669a2797 *compiler.zip" | sha256sum -c
-          unzip -q compiler.zip
+          cmake -E tar xf compiler.zip
           cygpath -w "$PWD/$name/bin" >> "$GITHUB_PATH"
 
       - name: Build and package
