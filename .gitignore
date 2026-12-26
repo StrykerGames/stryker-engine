@@ -1,0 +1,7 @@
+# Made by the build.
+/build/
+
+# Kept on this PC only.
+/CLAUDE.md
+/PROJECT.md
+/local/

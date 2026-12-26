@@ -1,0 +1,7 @@
+# Text files keep one kind of line ending on every PC. Libraries and pictures are never changed.
+* text=auto eol=lf
+# SDL2 stays exactly as it was downloaded.
+/third_party/** -text
+*.a binary
+*.dll binary
+*.bmp binary

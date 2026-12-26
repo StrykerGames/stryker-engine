@@ -1,0 +1,3 @@
+add_library(stryker_engine_collision STATIC collision.c)
+target_include_directories(stryker_engine_collision PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(stryker_engine_collision PUBLIC stryker_engine_maths)

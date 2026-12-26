@@ -1,0 +1,21 @@
+# Stryker Engine test car, made for this project.
+# Ks is the colour of the shine and Ns how sharp it is. The engine reads only those two.
+# The highlights are wide because the car has large, flat panels. A smoother model suits sharper ones.
+
+newmtl paint
+Kd 1 1 1
+Ks 0.6 0.6 0.6
+Ns 8
+map_Kd test_car.bmp
+
+newmtl glass
+Kd 1 1 1
+Ks 1 1 1
+Ns 16
+map_Kd test_car.bmp
+
+newmtl rubber
+Kd 1 1 1
+Ks 0.06 0.06 0.06
+Ns 4
+map_Kd test_car.bmp

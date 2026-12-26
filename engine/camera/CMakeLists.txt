@@ -1,0 +1,3 @@
+add_library(stryker_engine_camera STATIC camera.c)
+target_include_directories(stryker_engine_camera PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(stryker_engine_camera PUBLIC stryker_engine_maths)
